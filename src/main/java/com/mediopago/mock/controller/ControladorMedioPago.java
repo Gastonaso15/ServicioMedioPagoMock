@@ -5,54 +5,53 @@ import com.mediopago.mock.model.RespuestaPago;
 import com.mediopago.mock.model.SolicitudPago;
 import com.mediopago.mock.model.SolicitudPagoDeuda;
 import com.mediopago.mock.service.ServicioMedioPago;
+import jakarta.inject.Inject;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
-@RestController
-@RequestMapping("/api/pagos")
+@Path("/pagos")
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
 public class ControladorMedioPago {
 
-    private final ServicioMedioPago servicioMedioPago;
+    @Inject
+    private ServicioMedioPago servicioMedioPago;
 
-    public ControladorMedioPago(ServicioMedioPago servicioMedioPago) {
-        this.servicioMedioPago = servicioMedioPago;
-    }
-
-
-    /* este num de tarjeta retorna siempre aprobado, este numero siempre retorna rechazado 4000000000000002
-    cualquier otro numero esta randomizado
-    curl -X POST "http://localhost:8080/api/pagos/autorizar" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "idCliente": "cli-1",
-        "numeroTarjeta": "4111111111111111",
-        "monto": 100.50
-      }'
+    /*
+      este num de tarjeta retorna siempre aprobado, este numero siempre retorna rechazado 4000000000000002
+      cualquier otro numero esta randomizado
+      curl -X POST "http://localhost:8080/ServicioMedioPagoMock-1.0.0/api/pagos/autorizar" \
+        -H "Content-Type: application/json" \
+        -d '{
+          "idCliente": "cli-1",
+          "numeroTarjeta": "4111111111111111",
+          "monto": 100.50
+        }'
      */
-
-    @PostMapping("/autorizar")
-    public ResponseEntity<RespuestaPago> autorizarPago(@Valid @RequestBody SolicitudPago solicitudPago) {
+    @POST
+    @Path("/autorizar")
+    public Response autorizarPago(@Valid SolicitudPago solicitudPago) {
         RespuestaPago respuesta = servicioMedioPago.autorizarPago(solicitudPago);
-        HttpStatus status = respuesta.estado() == EstadoPago.APROBADO ? HttpStatus.OK : HttpStatus.PAYMENT_REQUIRED;
-        return ResponseEntity.status(status).body(respuesta);
+        int status = respuesta.getEstado() == EstadoPago.APROBADO ? Response.Status.OK.getStatusCode() : Response.Status.PAYMENT_REQUIRED.getStatusCode();
+        return Response.status(status).entity(respuesta).build();
     }
 
-
-    /*curl -X POST "http://localhost:8080/api/pagos/deuda/pagar" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "numeroTarjeta": "4000000000000002"
-      }'
-      */
-
-    @PostMapping("/deuda/pagar")
-    public ResponseEntity<RespuestaPago> pagarDeuda(@Valid @RequestBody SolicitudPagoDeuda solicitud) {
-        RespuestaPago respuesta = servicioMedioPago.pagarDeuda(solicitud.numeroTarjeta());
-        return ResponseEntity.ok(respuesta);
+    /*
+      curl -X POST "http://localhost:8080/ServicioMedioPagoMock-1.0.0/api/pagos/deuda/pagar" \
+        -H "Content-Type: application/json" \
+        -d '{
+          "numeroTarjeta": "4000000000000002"
+        }'
+     */
+    @POST
+    @Path("/deuda/pagar")
+    public Response pagarDeuda(@Valid SolicitudPagoDeuda solicitud) {
+        RespuestaPago respuesta = servicioMedioPago.pagarDeuda(solicitud.getNumeroTarjeta());
+        return Response.ok(respuesta).build();
     }
 }

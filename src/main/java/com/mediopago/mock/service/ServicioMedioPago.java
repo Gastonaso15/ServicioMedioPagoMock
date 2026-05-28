@@ -3,27 +3,22 @@ package com.mediopago.mock.service;
 import com.mediopago.mock.model.EstadoPago;
 import com.mediopago.mock.model.RespuestaPago;
 import com.mediopago.mock.model.SolicitudPago;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
+import jakarta.enterprise.context.ApplicationScoped;
 
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
-@Service
+@ApplicationScoped
 public class ServicioMedioPago {
 
-    private final int ratioAprobados;
-    private final int ratioRechazados;
+    private final int ratioAprobados = 5;
+    private final int ratioRechazados = 1;
     private final Map<String, EstadoPago> comportamientoTarjetasFijas;
     private final Set<String> tarjetasConDeudaPendiente = ConcurrentHashMap.newKeySet();
 
-    public ServicioMedioPago(
-            @Value("${mock.payment.accepted-ratio:5}") int ratioAprobados,
-            @Value("${mock.payment.rejected-ratio:1}") int ratioRechazados) {
-        this.ratioAprobados = ratioAprobados;
-        this.ratioRechazados = ratioRechazados;
+    public ServicioMedioPago() {
         this.comportamientoTarjetasFijas = Map.of(
                 "4111111111111111", EstadoPago.APROBADO,
                 "4000000000000002", EstadoPago.RECHAZADO
@@ -31,7 +26,7 @@ public class ServicioMedioPago {
     }
 
     public RespuestaPago autorizarPago(SolicitudPago solicitudPago) {
-        String numeroTarjeta = solicitudPago.numeroTarjeta();
+        String numeroTarjeta = solicitudPago.getNumeroTarjeta();
         if (tarjetasConDeudaPendiente.contains(numeroTarjeta)) {
             return new RespuestaPago(EstadoPago.RECHAZADO);
         }

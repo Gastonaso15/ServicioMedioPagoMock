@@ -1,6 +1,6 @@
 # ServicioMedioPagoMock
 
-API REST mock de un sistema externo de medio de pago para pruebas de integracion.
+API REST mock de un sistema externo de medio de pago para pruebas de integracion, implementada con Jakarta EE para despliegue en WildFly.
 
 ## Objetivo
 
@@ -83,12 +83,12 @@ Simular autorizaciones de pago con los siguientes comportamientos:
 ## Proceso de implementacion
 
 1. **Base del proyecto**
-    - Se reemplazo el arquetipo Maven inicial por una aplicacion Spring Boot 3.
-    - Se definio Java 17 y dependencias `web`, `validation` y `test`.
+    - Se reemplazo el arquetipo Maven inicial por una aplicacion Jakarta EE.
+    - Se definio empaquetado `war`, Java 17 y dependencia `jakarta.jakartaee-api`.
 
 2. **Diseno del contrato REST**
-    - Se crearon DTOs para solicitudes y respuestas.
-    - Se incluyeron validaciones de formato de tarjeta y monto.
+    - Se expuso la API con JAX-RS (`/api/pagos`) para WildFly.
+    - Se crearon DTOs para solicitudes y respuestas con Bean Validation.
 
 3. **Reglas de negocio**
     - Se implementaron reglas fijas por tarjeta para escenarios repetibles.
@@ -148,10 +148,20 @@ Simular autorizaciones de pago con los siguientes comportamientos:
     - Se implemento la version simplificada en memoria para pruebas locales.
     - En una evolucion productiva, migrar este estado a almacenamiento compartido seria obligatorio.
 
-## Ejecucion
+## Build y despliegue en WildFly
 
 ```bash
-mvn spring-boot:run
+mvn clean package
+```
+
+El artefacto generado para desplegar es:
+
+- `target/ServicioMedioPagoMock-1.0.0.war`
+
+Ejemplo de despliegue local (si tenes `jboss-cli.sh`):
+
+```bash
+$WILDFLY_HOME/bin/jboss-cli.sh --connect --command="deploy target/ServicioMedioPagoMock-1.0.0.war --force"
 ```
 
 ## Testing
